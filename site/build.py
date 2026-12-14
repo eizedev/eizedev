@@ -100,7 +100,11 @@ def badge_link(badge: str) -> str:
     if kind == "powershellgallery":
         return f"https://www.powershellgallery.com/packages/{rest.split('/')[-1]}"
     if kind == "github":
-        owner, repo = rest.split("/")[2:4]
+        # shields.io puts owner and repo after the badge type: "v/release/<owner>/<repo>",
+        # "downloads/<owner>/<repo>/total".
+        parts = rest.split("/")
+        start = 2 if parts[0] == "v" else 1
+        owner, repo = parts[start : start + 2]
         return f"https://github.com/{owner}/{repo}/releases"
     raise ValueError(f"no link for badge {badge}")
 
