@@ -87,10 +87,11 @@ repo = "eizedev/powershell-universal-components"
 icon = "powershell-universal-components/out/icon.svg"
 docs = "https://powershell-universal-components.eize.dev/"
 llms = "https://powershell-universal-components.eize.dev/llms.txt"
-text = "Apache ECharts with 32 chart types, a Perspective datagrid with pivot and WebGL charts, and the pivotkit report builder, each one a module of its own."
+text = "Apache ECharts with 32 chart types, a Perspective datagrid with pivot and WebGL charts, the pivotkit report builder and a planning calendar with timeline, week, month and list views, each one a module of its own."
 notes = ["PowerShell Gallery"]
 versions = [
   { label = "ECharts", badge = "powershellgallery/v/PowerShellUniversal.Component.ECharts" },
+  { label = "EventCalendar", badge = "powershellgallery/v/PowerShellUniversal.Component.EventCalendar" },
   { label = "Perspective", badge = "powershellgallery/v/PowerShellUniversal.Component.Perspective" },
   { label = "Pivot", badge = "powershellgallery/v/PowerShellUniversal.Component.Pivot" },
 ]
