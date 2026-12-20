@@ -11,7 +11,7 @@
 [site]
 url = "https://eize.dev"
 title = "eizedev"
-description = "Open-source tools by René (eizedev): pivotkit, Home Assistant integrations, Synology packages and PowerShell Universal components."
+description = "Open-source tools by René (eizedev): pivotkit, Pagestone, Home Assistant integrations, Synology packages and PowerShell Universal components."
 brand = "https://raw.githubusercontent.com/eizedev/brand/main"
 github = "https://github.com/eizedev"
 sponsor = "https://github.com/sponsors/eizedev"
@@ -26,7 +26,8 @@ prompt = "~/eizedev"
 headline = "Tools I wanted to exist, built so others can use them too."
 text = "I'm René. I build open-source tools for reports, Home Assistant, Synology and PowerShell: typed, read-only where it matters, documented end to end and tested on real hardware."
 
-[flagship]
+# The featured projects, each a large block in this order above the groups.
+[[flagship]]
 name = "pivotkit"
 repo = "eizedev/pivotkit"
 icon = "pivotkit/out/icon.svg"
@@ -75,6 +76,55 @@ light = "https://raw.githubusercontent.com/eizedev/pivotkit/main/docs/assets/scr
 dark = "https://raw.githubusercontent.com/eizedev/pivotkit/main/docs/assets/screenshots/report-dark.png"
 alt = "pivotkit report: average temperature of 14 cities by month as a colour scale"
 caption = "The live demo with weather data from Open-Meteo.com (CC BY 4.0)."
+
+[[flagship]]
+name = "Pagestone"
+repo = "eizedev/pagestone"
+icon = "pagestone/out/icon.svg"
+kicker = "Open source · MIT"
+docs = "https://pagestone.dev/"
+llms = "https://pagestone.dev/llms.txt"
+lead = "A self-hosted report engine for branded PDFs. You send data, text and pictures, a description of the report and your design, and get back a multi-page PDF in your name and colours, by REST, the command line or MCP."
+install = "npm install --global pagestone"
+badge = "npm/v/pagestone"
+
+[[flagship.points]]
+title = "Reports, SLA reports, invoices, documentation:"
+text = "built-in templates or the operator's own, with key figures, tables, charts and Mermaid diagrams."
+
+[[flagship.points]]
+title = "Pivot tables from pivotkit."
+text = "A pivot block takes the view a pivotkit report saves and prints the numbers the reader saw."
+
+[[flagship.points]]
+title = "Checked before it prints:"
+text = "every error with its path and a hint, and a warning when a report prints but looks poor."
+
+[[flagship.points]]
+title = "Offline by default."
+text = "No telemetry, no connection the operator did not set up. Chromium prints in its sandbox with JavaScript off."
+
+[[flagship.links]]
+label = "Quick start"
+url = "https://pagestone.dev/getting-started/quick-start/"
+primary = true
+
+[[flagship.links]]
+label = "Documentation"
+url = "https://pagestone.dev/"
+
+[[flagship.links]]
+label = "Security baseline"
+url = "https://pagestone.dev/security/"
+
+[flagship.diagram]
+# Taken from the Pagestone repository when the page is built, so it stays current.
+light = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-light.svg"
+dark = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-dark.svg"
+narrow_light = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-light.svg"
+narrow_dark = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-dark.svg"
+link = "https://pagestone.dev/"
+alt = "How a report is made: you send your content (data in JSON or CSV, text in Markdown or HTML, pictures), a description of the report in JSON and, if you like, your design. On your server, Pagestone takes the call by REST, command line or MCP, lays out the pages, draws the charts and diagrams and prints a branded PDF."
 
 [[groups]]
 title = "PowerShell Universal"

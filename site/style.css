@@ -1,4 +1,4 @@
-/* eize.dev: one column, pivotkit as the one big feature, the other projects as quiet grouped cards.
+/* eize.dev: one column, the featured projects (pivotkit, Pagestone) as big blocks, the other projects as quiet grouped cards.
    Palette: One Dark / One Light as in eizedev/brand and the docs sites. System fonts only, so the
    page needs no font download. */
 :root {
@@ -51,7 +51,8 @@ code, .mono { font-family: var(--mono); }
 .intro h1 { font-size: clamp(2.1rem, 5.5vw, 3.4rem); line-height: 1.05; max-width: 20ch; }
 .intro p { color: var(--muted); font-size: 1.1rem; max-width: 60ch; margin: 1.1rem 0 0; }
 
-/* flagship */
+/* featured projects */
+.flag-wrap + .flag-wrap { margin-top: 1.5rem; }
 .flag { background: var(--surface); border-radius: 22px; padding: clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: 1.75rem; }
 .flag-head { display: flex; gap: 1rem; align-items: center; }
 .flag-head svg { width: 3.5rem; height: 3.5rem; border-radius: 12px; flex: none; }
@@ -62,6 +63,10 @@ code, .mono { font-family: var(--mono); }
 .flag-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
 @media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } }
 .flag-text { display: grid; gap: 1.5rem; min-width: 0; }
+/* below a wide diagram the points share the width */
+.flag-wide { grid-template-columns: minmax(0, 1fr); }
+.flag-wide .points { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .9rem 2rem; }
+.diagram { padding: clamp(.75rem, 2vw, 1.25rem); }
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .points li { padding-left: 1.4rem; position: relative; color: var(--muted); font-size: .97rem; }
 .points li::before { content: "❯"; position: absolute; left: 0; color: var(--blue); font: 700 .9rem/1.75 var(--mono); }
