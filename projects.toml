@@ -102,7 +102,7 @@ text = "every error with its path and a hint, and a warning when a report prints
 
 [[flagship.points]]
 title = "Offline by default."
-text = "No telemetry, no connection the operator did not set up. Chromium prints in its sandbox with JavaScript off."
+text = "It connects only where the operator sets it up and downloads its print browser only after a yes. Chromium prints in its sandbox with JavaScript off."
 
 [[flagship.links]]
 label = "Quick start"
@@ -124,7 +124,7 @@ dark = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flo
 narrow_light = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-light.svg"
 narrow_dark = "https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-dark.svg"
 link = "https://pagestone.dev/"
-alt = "How a report is made: you send your content (data in JSON or CSV, text in Markdown or HTML, pictures), a description of the report in JSON and, if you like, your design. On your server, Pagestone takes the call by REST, command line or MCP, lays out the pages, draws the charts and diagrams and prints a branded PDF."
+alt = "How a report is made: you send content, a description of the report and, if you like, your design; on your server Pagestone prints a branded PDF."
 
 [[groups]]
 title = "PowerShell Universal"

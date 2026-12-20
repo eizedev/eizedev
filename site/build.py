@@ -167,7 +167,11 @@ class Page:
         files = {}
         for key in ("light", "dark", "narrow_light", "narrow_dark"):
             name = f"img/{slug}-diagram-{key.replace('_', '-')}.svg"
-            (self.out / name).write_bytes(fetch(diagram[key]))
+            svg = fetch(diagram[key])
+            # served from the site's own origin, so it must not carry anything that runs
+            if re.search(rb"<script|<foreignObject|\son\w+\s*=", svg, re.IGNORECASE):
+                raise SystemExit(f"{diagram[key]}: the SVG contains script or event attributes")
+            (self.out / name).write_bytes(svg)
             files[key] = f"/{name}"
         narrow = "(max-width: 40rem)"
         return (
@@ -179,6 +183,8 @@ class Page:
         )
 
     def flagship(self, f: dict) -> str:
+        """A featured project: head, lead, picture (a screenshot beside the text, a diagram above
+        it), points, links and install line."""
         slug = flagship_id(f)
         points = "".join(f"<li><b>{esc(p['title'])}</b> {esc(p['text'])}</li>" for p in f["points"])
         links = "".join(
@@ -193,7 +199,7 @@ class Page:
         kicker = f["kicker"] + (f" · {version}" if version else "")
         if "diagram" in f:
             # A diagram is wide: it gets the full width above the text.
-            figure = f'      <figure class="wide">{self.diagram(slug, f["diagram"])}</figure>\n'
+            figure = f"      <figure>{self.diagram(slug, f['diagram'])}</figure>\n"
             grid, side = "flag-grid flag-wide", ""
         else:
             figure = ""
@@ -433,7 +439,7 @@ def readme_flagship(brand: str, f: dict) -> list[str]:
         *[f"- **{p['title']}** {p['text']}" for p in f["points"]],
         "",
         " · ".join(f"[{item['label']}]({item['url']})" for item in f["links"])
-        + f" · [![npm]({badge_image(f['badge'], BLUE, 'npm')})]({badge_link(f['badge'])})",
+        + f" · [![{registry_name(f['badge'])}]({badge_image(f['badge'], BLUE, registry_name(f['badge']))})]({badge_link(f['badge'])})",
         "",
         *picture,
         "</picture></a>",

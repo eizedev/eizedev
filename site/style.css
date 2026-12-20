@@ -41,6 +41,8 @@ code, .mono { font-family: var(--mono); }
 .brand svg { width: 2rem; height: 2rem; border-radius: 7px; }
 .nav { display: flex; gap: 1.2rem; font-size: .92rem; }
 .nav a { color: var(--muted); }
+/* on a phone the mark alone names the site (the link keeps its aria-label), so the links fit in one row */
+@media (max-width: 26rem) { .brand { font-size: 0; } .nav { gap: 1rem; } }
 
 /* intro */
 .intro { padding-block: 3.5rem 2.5rem; }

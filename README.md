@@ -40,7 +40,7 @@ Typed, read-only where it matters, documented end to end and tested on real hard
 - **Reports, SLA reports, invoices, documentation:** built-in templates or the operator's own, with key figures, tables, charts and Mermaid diagrams.
 - **Pivot tables from pivotkit.** A pivot block takes the view a pivotkit report saves and prints the numbers the reader saw.
 - **Checked before it prints:** every error with its path and a hint, and a warning when a report prints but looks poor.
-- **Offline by default.** No telemetry, no connection the operator did not set up. Chromium prints in its sandbox with JavaScript off.
+- **Offline by default.** It connects only where the operator sets it up and downloads its print browser only after a yes. Chromium prints in its sandbox with JavaScript off.
 
 [Quick start](https://pagestone.dev/getting-started/quick-start/) · [Documentation](https://pagestone.dev/) · [Security baseline](https://pagestone.dev/security/) · [![npm](https://img.shields.io/npm/v/pagestone?style=flat-square&labelColor=1f2430&color=61afef&label=npm)](https://www.npmjs.com/package/pagestone)
 
@@ -48,7 +48,7 @@ Typed, read-only where it matters, documented end to end and tested on real hard
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-dark.svg">
-  <img alt="How a report is made: you send your content (data in JSON or CSV, text in Markdown or HTML, pictures), a description of the report in JSON and, if you like, your design. On your server, Pagestone takes the call by REST, command line or MCP, lays out the pages, draws the charts and diagrams and prints a branded PDF." src="https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-light.svg" width="720">
+  <img alt="How a report is made: you send content, a description of the report and, if you like, your design; on your server Pagestone prints a branded PDF." src="https://raw.githubusercontent.com/eizedev/pagestone/main/docs/images/flow-light.svg" width="720">
 </picture></a>
 
 ## More projects
