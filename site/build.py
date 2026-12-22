@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=11", "pypdfium2>=5"]
+# dependencies = ["pillow>=11", "pypdfium2>=5,<6"]
 # ///
 """Build the eize.dev landing page and the projects part of README.md from projects.toml.
 
@@ -144,17 +144,20 @@ class Page:
         return f'<span class="glyph" aria-hidden="true">{esc(project["glyph"])}</span>'
 
     def enlargeable(self, picture_id: str, label: str, small: str, large: str, css_class: str = "") -> str:
-        """A picture that a click or tap opens over the page, as wide as the window. Pinching zooms in.
+        """A picture that a click or tap opens over the page, up to the width of the window.
+        Pinching zooms in, a click or tap on it closes it.
 
-        An HTML popover, since the page has no JavaScript. Esc and the close button close it.
+        An HTML popover, since the page has no JavaScript. Esc and the close button close it too.
         `label` names the picture for screen readers, such as "page 1"."""
         zoom_id = f"{picture_id}-zoom"
         return (
             f'<button class="{f"shot {css_class}".strip()}" type="button" popovertarget="{zoom_id}">'
             f'<span class="sr-only">Enlarge {esc(label)}: </span>{small}</button>'
             f'<div class="{f"zoom {css_class}".strip()}" id="{zoom_id}" popover role="dialog" aria-label="Enlarged: {esc(label)}">'
-            f'<button class="zoom-close" type="button" popovertarget="{zoom_id}" popovertargetaction="hide" autofocus>Close</button>'
-            f'<div class="zoom-view" tabindex="0" role="region" aria-label="Picture">{large}</div></div>'
+            f'<button class="zoom-close" type="button" popovertarget="{zoom_id}" popovertargetaction="hide">Close</button>'
+            f'<p class="zoom-hint">Pinch to zoom, tap to close</p>'
+            f'<div class="zoom-view" tabindex="0" role="region" aria-label="Picture" autofocus>'
+            f'<button type="button" tabindex="-1" popovertarget="{zoom_id}" popovertargetaction="hide">{large}</button></div></div>'
         )
 
     def screenshot(self, slug: str, shot: dict) -> str:

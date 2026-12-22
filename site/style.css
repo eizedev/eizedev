@@ -82,7 +82,7 @@ figcaption { font-size: .78rem; color: var(--muted); margin: .5rem 0 0; }
 figcaption .links { flex-wrap: wrap; gap: 0 1.25rem; }
 figcaption .links a { padding: .65rem 0; }
 
-/* an enlarged picture over the page, as wide as the window: it scrolls below the close button */
+/* an enlarged picture over the page, up to the width of the window: it scrolls below the close button */
 .zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; background: var(--bg); color: var(--fg);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .zoom:popover-open { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); visibility: visible; }
@@ -92,12 +92,16 @@ html:has(:popover-open) body { visibility: hidden; }
 /* a browser without popovers shows the page as it is, only without the enlarged pictures */
 @supports not selector(:popover-open) { .zoom, .shot::after { display: none; } .shot { cursor: auto; } }
 .zoom-view { overflow: auto; overscroll-behavior: contain; display: grid; }
-.zoom-view > * { margin: auto; width: min(100%, 90rem); }
-.zoom.page .zoom-view > * { width: min(100%, 60rem); }
+.zoom-view button { margin: auto; padding: 0; border: 0; background: none; cursor: zoom-out; width: min(100%, 90rem); }
+.zoom.page .zoom-view button { width: min(100%, 60rem); }
 .zoom-view img { display: block; width: 100%; height: auto; }
-.zoom-close { justify-self: end; margin: .5rem .75rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px;
+/* a phone has no Esc key, and the close button leaves the screen while zoomed in */
+.zoom-hint { grid-area: 1 / 1; align-self: center; margin: 0 7rem 0 1rem; font-size: .85rem; color: var(--muted); }
+@media not (pointer: coarse) { .zoom-hint { display: none; } }
+.zoom-close { grid-area: 1 / 1; justify-self: end; margin: .5rem .75rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--sans); cursor: pointer; }
-.zoom-view:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+@media not (pointer: coarse) { .zoom-view:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; } }
+@media (pointer: coarse) { .zoom-view { outline: 0; } }
 .shot:focus-visible, .zoom-close:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
