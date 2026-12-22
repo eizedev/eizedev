@@ -143,19 +143,17 @@ class Page:
             return self.brand_svg(project["icon"])
         return f'<span class="glyph" aria-hidden="true">{esc(project["glyph"])}</span>'
 
-    def enlargeable(self, picture_id: str, alt: str, picture: str, large: str = "", css_class: str = "") -> str:
-        """A picture that a click or tap opens over the page, and a second one magnifies there.
+    def enlargeable(self, picture_id: str, small: str, large: str, css_class: str = "") -> str:
+        """A picture that a click or tap opens over the page, large enough to read its details.
 
-        Popover and checkbox are plain HTML, since the page has no JavaScript. Esc and the close
-        button close it. `large` replaces the picture where it is enlarged."""
-        large = (large or picture).replace("<img ", '<img loading="lazy" ')
+        An HTML popover, since the page has no JavaScript. Esc and the close button close it."""
         zoom_id = f"{picture_id}-zoom"
         return (
-            f'<button class="{f"shot {css_class}".strip()}" type="button" popovertarget="{zoom_id}" aria-haspopup="dialog">'
-            f'{picture}<span class="sr-only">Enlarge</span></button>'
-            f'<div class="zoom" id="{zoom_id}" popover role="dialog" aria-label="{esc(alt)}">'
+            f'<button class="{f"shot {css_class}".strip()}" type="button" popovertarget="{zoom_id}">'
+            f'{small}<span class="sr-only">Enlarge</span></button>'
+            f'<div class="{f"zoom {css_class}".strip()}" id="{zoom_id}" popover role="dialog" aria-label="Enlarged picture">'
             f'<button class="zoom-close" type="button" popovertarget="{zoom_id}" popovertargetaction="hide" autofocus>Close</button>'
-            f'<div class="zoom-view"><label><input class="sr-only" type="checkbox" aria-label="Magnify">{large}</label></div></div>'
+            f'<div class="zoom-view" tabindex="0" role="region" aria-label="Picture, scrolls">{large}</div></div>'
         )
 
     def screenshot(self, slug: str, shot: dict) -> str:
@@ -172,41 +170,37 @@ class Page:
             sources[theme] = ", ".join(srcset)
             size = (image.width, image.height)
 
-        def picture(sizes: str) -> str:
+        def picture(sizes: str, loading: str) -> str:
             return (
                 f'<picture><source media="(prefers-color-scheme: dark)" srcset="{sources["dark"]}" sizes="{sizes}">'
                 f'<img src="/img/{slug}-light-{SHOT_WIDTHS[0]}.webp" srcset="{sources["light"]}" sizes="{sizes}" '
-                f'width="{size[0]}" height="{size[1]}" alt="{esc(shot["alt"])}" decoding="async"></picture>'
+                f'width="{size[0]}" height="{size[1]}" alt="{esc(shot["alt"])}" loading="{loading}" decoding="async"></picture>'
             )
 
-        small = picture("(max-width: 52rem) calc(100vw - 4rem), 38rem")
-        # enlarged, always the wide file, so it stays sharp when magnified
-        large = picture(f"{SHOT_WIDTHS[-1]}px")
-        return (
-            self.enlargeable(f"{slug}-screenshot", shot["alt"], small, large)
-            + f"<figcaption>{esc(shot['caption'])}</figcaption>"
-        )
+        small = picture("(max-width: 52rem) calc(100vw - 4rem), 38rem", "eager")
+        # enlarged, always the wide file, so it stays sharp when zoomed; loaded when it opens
+        large = picture(f"{SHOT_WIDTHS[-1]}px", "lazy")
+        return self.enlargeable(f"{slug}-screenshot", small, large) + f"<figcaption>{esc(shot['caption'])}</figcaption>"
 
     def printed_pages(self, slug: str, printed: dict) -> str:
-        """The pages of a printed PDF side by side, drawn from the PDF itself, with a link to it."""
+        """The pages of a printed PDF side by side, drawn from the PDF itself, with links below."""
         document = pypdfium2.PdfDocument(fetch(printed["pdf"]))
         if len(document) != len(printed["alts"]):
             raise SystemExit(f"{printed['pdf']}: {len(document)} pages, but {len(printed['alts'])} alt texts")
         pages = []
         for number, (page, alt) in enumerate(zip(document, printed["alts"]), start=1):
             images = []
-            for width in PAGE_WIDTHS:
+            for width, loading in zip(PAGE_WIDTHS, ("eager", "lazy")):
                 image = page.render(scale=width / page.get_width()).to_pil().convert("RGB")
                 name = f"img/{slug}-page-{number}-{width}.webp"
                 image.save(self.out / name, "WEBP", quality=85, method=6)
                 images.append(
-                    f'<img src="/{name}" width="{image.width}" height="{image.height}" alt="{esc(alt)}" decoding="async">'
+                    f'<img src="/{name}" width="{image.width}" height="{image.height}" alt="{esc(alt)}" loading="{loading}" decoding="async">'
                 )
-            pages.append(self.enlargeable(f"{slug}-page-{number}", alt, *images))
-        return (
-            f'<div class="pages">{"".join(pages)}</div>'
-            f'<figcaption>{esc(printed["caption"])} <a href="{esc(printed["link"])}">{esc(printed["link_label"])}</a></figcaption>'
-        )
+            small, large = images
+            pages.append(self.enlargeable(f"{slug}-page-{number}", small, large))
+        links = " · ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in printed["links"])
+        return f'<div class="pages">{"".join(pages)}</div><figcaption>{esc(printed["caption"])} {links}</figcaption>'
 
     def diagram(self, slug: str, diagram: dict) -> str:
         """A diagram (SVG, light and dark, with a narrow variant for phones), copied into the site,
@@ -228,7 +222,7 @@ class Page:
             f'<source media="(prefers-color-scheme: dark)" srcset="{files["dark"]}">'
             f'<img src="{files["light"]}" alt="{esc(diagram["alt"])}" decoding="async"></picture>'
         )
-        return self.enlargeable(f"{slug}-diagram", diagram["alt"], picture, css_class="diagram")
+        return self.enlargeable(f"{slug}-diagram", picture, picture, css_class="diagram")
 
     def flagship(self, f: dict) -> str:
         """A featured project: head, lead, pictures (a diagram above the text, a screenshot
@@ -246,19 +240,23 @@ class Page:
         version = shields_value(f["badge"])
         kicker = f["kicker"] + (f" · {version}" if version else "")
         figure = f"      <figure>{self.diagram(slug, f['diagram'])}</figure>\n" if "diagram" in f else ""
-        side = self.printed_pages(slug, f["printed"]) if "printed" in f else self.screenshot(slug, f["screenshot"])
+        # In one column the printed pages follow the diagram, a screenshot follows the text.
+        first = last = ""
+        if "printed" in f:
+            first = f'\n        <figure class="right">{self.printed_pages(slug, f["printed"])}</figure>'
+        else:
+            last = f"\n        <figure>{self.screenshot(slug, f['screenshot'])}</figure>"
         return f"""  <section class="wrap flag-wrap" id="{slug}" aria-labelledby="{slug}-title">
     <div class="flag">
       <div class="flag-head">{self.brand_svg(f["icon"])}<div><div class="kicker">{esc(kicker)}</div><h2 id="{slug}-title"><a href="{github_url(f["repo"])}">{esc(f["name"])}</a></h2></div></div>
       <p class="lead">{esc(f["lead"])}</p>
-{figure}      <div class="flag-grid">
+{figure}      <div class="flag-grid">{first}
         <div class="flag-text">
           <ul class="points">{points}</ul>
           <div class="actions">{links}</div>
           <code class="install">{esc(f["install"])}</code>
           {packages}
-        </div>
-        <figure>{side}</figure>
+        </div>{last}
       </div>
     </div>
   </section>"""

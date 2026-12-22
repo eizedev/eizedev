@@ -6,7 +6,8 @@ the landing page on [eize.dev](https://eize.dev), published with GitHub Pages.
 ## Layout
 
 - `projects.toml` - the one list of my projects: order, groups, texts, badges, and the featured
-  projects shown as large blocks (pivotkit, Pagestone), each with a screenshot or a diagram.
+  projects shown as large blocks (pivotkit with a screenshot, Pagestone with a diagram and the pages
+  of a printed PDF). A click enlarges each of these pictures (an HTML popover).
   The page and the projects part of `README.md` are generated from it.
 - `site/build.py` - the generator (Python, run with uv; its dependencies are declared inline).
 - `site/page.html`, `site/style.css` - page shell and styles. The CSS is inlined into the page.
@@ -38,7 +39,7 @@ python3 -m http.server -d _site        # look at the page
   `site/style.css`.
 - Light and dark come from `prefers-color-scheme`; check both and a phone width (390 px).
 - Versions and stars are read from shields.io at build time. A missing value only drops that value
-  from the page; a missing icon, screenshot or diagram fails the build so a broken page is never published.
+  from the page; a missing icon, screenshot, diagram or PDF fails the build so a broken page is never published.
 - Public text: no hostnames, addresses or details of my home setup.
 
 ## Exceptions to the repository standards

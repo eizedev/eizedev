@@ -63,10 +63,10 @@ code, .mono { font-family: var(--mono); }
 .flag h2 a { color: inherit; }
 .flag .lead { font-size: 1.15rem; margin: 0; max-width: 58ch; }
 .flag-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
-/* in one column the printed pages follow the diagram: what goes in, then what comes out */
-@media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } .flag-grid figure:has(.pages) { order: -1; } }
+.flag-grid .right { order: 1; }
+@media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } .flag-grid .right { order: 0; } }
 .flag-text { display: grid; gap: 1.5rem; min-width: 0; }
-.diagram { padding: clamp(.75rem, 2vw, 1.25rem); }
+.shot.diagram { padding: clamp(.75rem, 2vw, 1.25rem); }
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .points li { padding-left: 1.4rem; position: relative; color: var(--muted); font-size: .97rem; }
 .points li::before { content: "❯"; position: absolute; left: 0; color: var(--blue); font: 700 .9rem/1.75 var(--mono); }
@@ -80,20 +80,23 @@ figure { margin: 0; min-width: 0; }
 .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.6rem, 2vw, 1rem); }
 figcaption { font-size: .78rem; color: var(--muted); margin: .5rem 0 0; }
 
-/* an enlarged picture over the page: it fits the window, a click magnifies it and the view scrolls */
-.zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); }
-.zoom::backdrop { background: var(--bg); }
+/* an enlarged picture over the page, wide enough to read on a phone too: it scrolls below the close button */
+.zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; background: var(--bg); color: var(--fg);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.zoom:popover-open { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); visibility: visible; }
+/* nothing behind it scrolls or takes the focus */
 html:has(:popover-open) { overflow: hidden; }
+html:has(:popover-open) body { visibility: hidden; }
 /* a browser without popovers shows the page as it is, only without the enlarged pictures */
 @supports not selector(:popover-open) { .zoom, .shot::after { display: none; } .shot { cursor: auto; } }
-.zoom-view { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; display: grid; }
-.zoom-view label { margin: auto; cursor: zoom-in; }
-.zoom-view img { display: block; width: auto; height: auto; max-width: 100vw; max-height: 100vh; max-height: 100dvh; }
-.zoom-view :checked ~ picture img, .zoom-view :checked ~ img { width: min(250vw, 100rem); max-width: none; max-height: none; }
-.zoom-view label:has(:checked) { cursor: zoom-out; }
-.zoom-view label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: -2px; }
-.zoom-close { position: absolute; z-index: 1; top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px));
-  min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--sans); cursor: pointer; }
+.zoom-view { overflow: auto; overscroll-behavior: contain; display: grid; }
+.zoom-view img { display: block; width: clamp(60rem, 100vw, 90rem); max-width: none; height: auto; }
+.zoom-view > * { margin: auto; }
+/* the diagram has its own narrow drawing for phones, so it only fills the width */
+.zoom.diagram img { width: min(100vw, 90rem); }
+.zoom-close { justify-self: end; margin: .5rem .75rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--sans); cursor: pointer; }
+.zoom-view:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .shot:focus-visible, .zoom-close:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
