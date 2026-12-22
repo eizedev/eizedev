@@ -40,6 +40,7 @@ python3 -m http.server -d _site        # look at the page
 - Light and dark come from `prefers-color-scheme`; check both and a phone width (390 px).
 - Versions and stars are read from shields.io at build time. A missing value only drops that value
   from the page; a missing icon, screenshot, diagram or PDF fails the build so a broken page is never published.
+  So does a PDF whose number of pages differs from its alt texts in `projects.toml`.
 - Public text: no hostnames, addresses or details of my home setup.
 
 ## Exceptions to the repository standards

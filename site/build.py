@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=11", "pypdfium2==5.16.0"]
+# dependencies = ["pillow>=11", "pypdfium2>=5"]
 # ///
 """Build the eize.dev landing page and the projects part of README.md from projects.toml.
 
@@ -40,8 +40,8 @@ SHIELDS = "https://img.shields.io"
 USER_AGENT = "eize.dev-site-build"
 # Widths of a featured project's screenshot on the page (the pivotkit source is 1440 px wide).
 SHOT_WIDTHS = (720, 1440)
-# Widths of a printed page: beside the text, and enlarged with every number sharp.
-PAGE_WIDTHS = (600, 1600)
+# Widths of a printed page: beside the text, and enlarged, with room to zoom in on a phone.
+PAGE_WIDTHS = (600, 2400)
 # Files of the eizedev logo kit in eizedev/brand that the page serves from its root.
 BRAND_FILES = {
     "favicon.ico": "eizedev/favicon/favicon.ico",
@@ -143,17 +143,18 @@ class Page:
             return self.brand_svg(project["icon"])
         return f'<span class="glyph" aria-hidden="true">{esc(project["glyph"])}</span>'
 
-    def enlargeable(self, picture_id: str, small: str, large: str, css_class: str = "") -> str:
-        """A picture that a click or tap opens over the page, large enough to read its details.
+    def enlargeable(self, picture_id: str, label: str, small: str, large: str, css_class: str = "") -> str:
+        """A picture that a click or tap opens over the page, as wide as the window. Pinching zooms in.
 
-        An HTML popover, since the page has no JavaScript. Esc and the close button close it."""
+        An HTML popover, since the page has no JavaScript. Esc and the close button close it.
+        `label` names the picture for screen readers, such as "page 1"."""
         zoom_id = f"{picture_id}-zoom"
         return (
             f'<button class="{f"shot {css_class}".strip()}" type="button" popovertarget="{zoom_id}">'
-            f'{small}<span class="sr-only">Enlarge</span></button>'
-            f'<div class="{f"zoom {css_class}".strip()}" id="{zoom_id}" popover role="dialog" aria-label="Enlarged picture">'
+            f'<span class="sr-only">Enlarge {esc(label)}: </span>{small}</button>'
+            f'<div class="{f"zoom {css_class}".strip()}" id="{zoom_id}" popover role="dialog" aria-label="Enlarged: {esc(label)}">'
             f'<button class="zoom-close" type="button" popovertarget="{zoom_id}" popovertargetaction="hide" autofocus>Close</button>'
-            f'<div class="zoom-view" tabindex="0" role="region" aria-label="Picture, scrolls">{large}</div></div>'
+            f'<div class="zoom-view" tabindex="0" role="region" aria-label="Picture">{large}</div></div>'
         )
 
     def screenshot(self, slug: str, shot: dict) -> str:
@@ -178,9 +179,12 @@ class Page:
             )
 
         small = picture("(max-width: 52rem) calc(100vw - 4rem), 38rem", "eager")
-        # enlarged, always the wide file, so it stays sharp when zoomed; loaded when it opens
+        # enlarged, always the wide file, the sharpest there is; loaded when it opens
         large = picture(f"{SHOT_WIDTHS[-1]}px", "lazy")
-        return self.enlargeable(f"{slug}-screenshot", small, large) + f"<figcaption>{esc(shot['caption'])}</figcaption>"
+        return (
+            self.enlargeable(f"{slug}-screenshot", "the screenshot", small, large)
+            + f"<figcaption>{esc(shot['caption'])}</figcaption>"
+        )
 
     def printed_pages(self, slug: str, printed: dict) -> str:
         """The pages of a printed PDF side by side, drawn from the PDF itself, with links below."""
@@ -198,9 +202,9 @@ class Page:
                     f'<img src="/{name}" width="{image.width}" height="{image.height}" alt="{esc(alt)}" loading="{loading}" decoding="async">'
                 )
             small, large = images
-            pages.append(self.enlargeable(f"{slug}-page-{number}", small, large))
-        links = " · ".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in printed["links"])
-        return f'<div class="pages">{"".join(pages)}</div><figcaption>{esc(printed["caption"])} {links}</figcaption>'
+            pages.append(self.enlargeable(f"{slug}-page-{number}", f"page {number}", small, large, "page"))
+        links = "".join(f'<a href="{esc(link["url"])}">{esc(link["label"])}</a>' for link in printed["links"])
+        return f'<div class="pages">{"".join(pages)}</div><figcaption>{esc(printed["caption"])}<span class="links">{links}</span></figcaption>'
 
     def diagram(self, slug: str, diagram: dict) -> str:
         """A diagram (SVG, light and dark, with a narrow variant for phones), copied into the site,
@@ -222,7 +226,7 @@ class Page:
             f'<source media="(prefers-color-scheme: dark)" srcset="{files["dark"]}">'
             f'<img src="{files["light"]}" alt="{esc(diagram["alt"])}" decoding="async"></picture>'
         )
-        return self.enlargeable(f"{slug}-diagram", picture, picture, css_class="diagram")
+        return self.enlargeable(f"{slug}-diagram", "the diagram", picture, picture, "diagram")
 
     def flagship(self, f: dict) -> str:
         """A featured project: head, lead, pictures (a diagram above the text, a screenshot
@@ -240,10 +244,10 @@ class Page:
         version = shields_value(f["badge"])
         kicker = f["kicker"] + (f" · {version}" if version else "")
         figure = f"      <figure>{self.diagram(slug, f['diagram'])}</figure>\n" if "diagram" in f else ""
-        # In one column the printed pages follow the diagram, a screenshot follows the text.
+        # The printed pages come right after the diagram, a screenshot after the text.
         first = last = ""
         if "printed" in f:
-            first = f'\n        <figure class="right">{self.printed_pages(slug, f["printed"])}</figure>'
+            first = f"\n        <figure>{self.printed_pages(slug, f['printed'])}</figure>"
         else:
             last = f"\n        <figure>{self.screenshot(slug, f['screenshot'])}</figure>"
         return f"""  <section class="wrap flag-wrap" id="{slug}" aria-labelledby="{slug}-title">

@@ -63,8 +63,8 @@ code, .mono { font-family: var(--mono); }
 .flag h2 a { color: inherit; }
 .flag .lead { font-size: 1.15rem; margin: 0; max-width: 58ch; }
 .flag-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
-.flag-grid .right { order: 1; }
-@media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } .flag-grid .right { order: 0; } }
+.flag-grid:has(.pages) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+@media (max-width: 52rem) { .flag-grid, .flag-grid:has(.pages) { grid-template-columns: minmax(0, 1fr); } }
 .flag-text { display: grid; gap: 1.5rem; min-width: 0; }
 .shot.diagram { padding: clamp(.75rem, 2vw, 1.25rem); }
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
@@ -79,8 +79,10 @@ figure { margin: 0; min-width: 0; }
 .shot:hover { border-color: var(--blue); }
 .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.6rem, 2vw, 1rem); }
 figcaption { font-size: .78rem; color: var(--muted); margin: .5rem 0 0; }
+figcaption .links { flex-wrap: wrap; gap: 0 1.25rem; }
+figcaption .links a { padding: .65rem 0; }
 
-/* an enlarged picture over the page, wide enough to read on a phone too: it scrolls below the close button */
+/* an enlarged picture over the page, as wide as the window: it scrolls below the close button */
 .zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; background: var(--bg); color: var(--fg);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .zoom:popover-open { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); visibility: visible; }
@@ -90,10 +92,9 @@ html:has(:popover-open) body { visibility: hidden; }
 /* a browser without popovers shows the page as it is, only without the enlarged pictures */
 @supports not selector(:popover-open) { .zoom, .shot::after { display: none; } .shot { cursor: auto; } }
 .zoom-view { overflow: auto; overscroll-behavior: contain; display: grid; }
-.zoom-view img { display: block; width: clamp(60rem, 100vw, 90rem); max-width: none; height: auto; }
-.zoom-view > * { margin: auto; }
-/* the diagram has its own narrow drawing for phones, so it only fills the width */
-.zoom.diagram img { width: min(100vw, 90rem); }
+.zoom-view > * { margin: auto; width: min(100%, 90rem); }
+.zoom.page .zoom-view > * { width: min(100%, 60rem); }
+.zoom-view img { display: block; width: 100%; height: auto; }
 .zoom-close { justify-self: end; margin: .5rem .75rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--sans); cursor: pointer; }
 .zoom-view:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
