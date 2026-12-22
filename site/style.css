@@ -63,20 +63,39 @@ code, .mono { font-family: var(--mono); }
 .flag h2 a { color: inherit; }
 .flag .lead { font-size: 1.15rem; margin: 0; max-width: 58ch; }
 .flag-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
-@media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } }
+/* in one column the printed pages follow the diagram: what goes in, then what comes out */
+@media (max-width: 52rem) { .flag-grid { grid-template-columns: minmax(0, 1fr); } .flag-grid figure:has(.pages) { order: -1; } }
 .flag-text { display: grid; gap: 1.5rem; min-width: 0; }
-/* below a wide diagram the points share the width */
-.flag-wide { grid-template-columns: minmax(0, 1fr); }
-.flag-wide .points { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .9rem 2rem; }
 .diagram { padding: clamp(.75rem, 2vw, 1.25rem); }
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .points li { padding-left: 1.4rem; position: relative; color: var(--muted); font-size: .97rem; }
 .points li::before { content: "❯"; position: absolute; left: 0; color: var(--blue); font: 700 .9rem/1.75 var(--mono); }
 .points b { color: var(--fg); }
 figure { margin: 0; min-width: 0; }
-.shot { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.shot { display: block; position: relative; width: 100%; padding: 0; cursor: zoom-in; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
 .shot img { display: block; width: 100%; height: auto; }
+.shot::after { content: "+" / ""; position: absolute; right: .4rem; bottom: .4rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--tile); color: var(--tile-fg); font: 700 1.1rem/1.5rem var(--mono); text-align: center; }
+.shot:hover { border-color: var(--blue); }
+.pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.6rem, 2vw, 1rem); }
 figcaption { font-size: .78rem; color: var(--muted); margin: .5rem 0 0; }
+
+/* an enlarged picture over the page: it fits the window, a click magnifies it and the view scrolls */
+.zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); }
+.zoom::backdrop { background: var(--bg); }
+html:has(:popover-open) { overflow: hidden; }
+/* a browser without popovers shows the page as it is, only without the enlarged pictures */
+@supports not selector(:popover-open) { .zoom, .shot::after { display: none; } .shot { cursor: auto; } }
+.zoom-view { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; display: grid; }
+.zoom-view label { margin: auto; cursor: zoom-in; }
+.zoom-view img { display: block; width: auto; height: auto; max-width: 100vw; max-height: 100vh; max-height: 100dvh; }
+.zoom-view :checked ~ picture img, .zoom-view :checked ~ img { width: min(250vw, 100rem); max-width: none; max-height: none; }
+.zoom-view label:has(:checked) { cursor: zoom-out; }
+.zoom-view label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: -2px; }
+.zoom-close { position: absolute; z-index: 1; top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px));
+  min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--sans); cursor: pointer; }
+.shot:focus-visible, .zoom-close:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .btn { display: inline-flex; align-items: center; padding: .55rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: .92rem; background: var(--surface-2); color: var(--fg); }
 .btn:hover { text-decoration: none; filter: brightness(1.05); }

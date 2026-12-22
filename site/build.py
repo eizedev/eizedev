@@ -1,10 +1,10 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=11"]
+# dependencies = ["pillow>=11", "pypdfium2==5.16.0"]
 # ///
 """Build the eize.dev landing page and the projects part of README.md from projects.toml.
 
-    uv run site/build.py                 # page into _site/ (reads icons, screenshots, versions online)
+    uv run site/build.py                 # page into _site/ (reads icons, pictures, versions online)
     uv run site/build.py --readme        # rewrite the projects part of README.md (offline)
     uv run site/build.py --check-readme  # exit 1 when README.md does not match projects.toml
 
@@ -28,6 +28,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import pypdfium2
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +40,8 @@ SHIELDS = "https://img.shields.io"
 USER_AGENT = "eize.dev-site-build"
 # Widths of a featured project's screenshot on the page (the pivotkit source is 1440 px wide).
 SHOT_WIDTHS = (720, 1440)
+# Widths of a printed page: beside the text, and enlarged with every number sharp.
+PAGE_WIDTHS = (600, 1600)
 # Files of the eizedev logo kit in eizedev/brand that the page serves from its root.
 BRAND_FILES = {
     "favicon.ico": "eizedev/favicon/favicon.ico",
@@ -140,8 +143,23 @@ class Page:
             return self.brand_svg(project["icon"])
         return f'<span class="glyph" aria-hidden="true">{esc(project["glyph"])}</span>'
 
-    def screenshot(self, slug: str, shot: dict, link: str) -> str:
-        """A screenshot as WebP in two widths, light and dark, linked to the first link."""
+    def enlargeable(self, picture_id: str, alt: str, picture: str, large: str = "", css_class: str = "") -> str:
+        """A picture that a click or tap opens over the page, and a second one magnifies there.
+
+        Popover and checkbox are plain HTML, since the page has no JavaScript. Esc and the close
+        button close it. `large` replaces the picture where it is enlarged."""
+        large = (large or picture).replace("<img ", '<img loading="lazy" ')
+        zoom_id = f"{picture_id}-zoom"
+        return (
+            f'<button class="{f"shot {css_class}".strip()}" type="button" popovertarget="{zoom_id}" aria-haspopup="dialog">'
+            f'{picture}<span class="sr-only">Enlarge</span></button>'
+            f'<div class="zoom" id="{zoom_id}" popover role="dialog" aria-label="{esc(alt)}">'
+            f'<button class="zoom-close" type="button" popovertarget="{zoom_id}" popovertargetaction="hide" autofocus>Close</button>'
+            f'<div class="zoom-view"><label><input class="sr-only" type="checkbox" aria-label="Magnify">{large}</label></div></div>'
+        )
+
+    def screenshot(self, slug: str, shot: dict) -> str:
+        """A screenshot as WebP in two widths, light and dark."""
         sources = {}
         for theme in ("light", "dark"):
             image = Image.open(io.BytesIO(fetch(shot[theme]))).convert("RGB")
@@ -153,12 +171,41 @@ class Page:
                 srcset.append(f"/{name} {width}w")
             sources[theme] = ", ".join(srcset)
             size = (image.width, image.height)
-        sizes = "(max-width: 52rem) calc(100vw - 4rem), 38rem"
+
+        def picture(sizes: str) -> str:
+            return (
+                f'<picture><source media="(prefers-color-scheme: dark)" srcset="{sources["dark"]}" sizes="{sizes}">'
+                f'<img src="/img/{slug}-light-{SHOT_WIDTHS[0]}.webp" srcset="{sources["light"]}" sizes="{sizes}" '
+                f'width="{size[0]}" height="{size[1]}" alt="{esc(shot["alt"])}" decoding="async"></picture>'
+            )
+
+        small = picture("(max-width: 52rem) calc(100vw - 4rem), 38rem")
+        # enlarged, always the wide file, so it stays sharp when magnified
+        large = picture(f"{SHOT_WIDTHS[-1]}px")
         return (
-            f'<a class="shot" href="{esc(link)}"><picture><source media="(prefers-color-scheme: dark)" srcset="{sources["dark"]}" sizes="{sizes}">'
-            f'<img src="/img/{slug}-light-{SHOT_WIDTHS[0]}.webp" srcset="{sources["light"]}" sizes="{sizes}" '
-            f'width="{size[0]}" height="{size[1]}" alt="{esc(shot["alt"])}" decoding="async"></picture></a>'
-            f"<figcaption>{esc(shot['caption'])}</figcaption>"
+            self.enlargeable(f"{slug}-screenshot", shot["alt"], small, large)
+            + f"<figcaption>{esc(shot['caption'])}</figcaption>"
+        )
+
+    def printed_pages(self, slug: str, printed: dict) -> str:
+        """The pages of a printed PDF side by side, drawn from the PDF itself, with a link to it."""
+        document = pypdfium2.PdfDocument(fetch(printed["pdf"]))
+        if len(document) != len(printed["alts"]):
+            raise SystemExit(f"{printed['pdf']}: {len(document)} pages, but {len(printed['alts'])} alt texts")
+        pages = []
+        for number, (page, alt) in enumerate(zip(document, printed["alts"]), start=1):
+            images = []
+            for width in PAGE_WIDTHS:
+                image = page.render(scale=width / page.get_width()).to_pil().convert("RGB")
+                name = f"img/{slug}-page-{number}-{width}.webp"
+                image.save(self.out / name, "WEBP", quality=85, method=6)
+                images.append(
+                    f'<img src="/{name}" width="{image.width}" height="{image.height}" alt="{esc(alt)}" decoding="async">'
+                )
+            pages.append(self.enlargeable(f"{slug}-page-{number}", alt, *images))
+        return (
+            f'<div class="pages">{"".join(pages)}</div>'
+            f'<figcaption>{esc(printed["caption"])} <a href="{esc(printed["link"])}">{esc(printed["link_label"])}</a></figcaption>'
         )
 
     def diagram(self, slug: str, diagram: dict) -> str:
@@ -174,17 +221,18 @@ class Page:
             (self.out / name).write_bytes(svg)
             files[key] = f"/{name}"
         narrow = "(max-width: 40rem)"
-        return (
-            f'<a class="shot diagram" href="{esc(diagram["link"])}"><picture>'
+        picture = (
+            "<picture>"
             f'<source media="{narrow} and (prefers-color-scheme: dark)" srcset="{files["narrow_dark"]}">'
             f'<source media="{narrow}" srcset="{files["narrow_light"]}">'
             f'<source media="(prefers-color-scheme: dark)" srcset="{files["dark"]}">'
-            f'<img src="{files["light"]}" alt="{esc(diagram["alt"])}" decoding="async"></picture></a>'
+            f'<img src="{files["light"]}" alt="{esc(diagram["alt"])}" decoding="async"></picture>'
         )
+        return self.enlargeable(f"{slug}-diagram", diagram["alt"], picture, css_class="diagram")
 
     def flagship(self, f: dict) -> str:
-        """A featured project: head, lead, picture (a screenshot beside the text, a diagram above
-        it), points, links and install line."""
+        """A featured project: head, lead, pictures (a diagram above the text, a screenshot
+        or printed pages beside it), points, links and install line."""
         slug = flagship_id(f)
         points = "".join(f"<li><b>{esc(p['title'])}</b> {esc(p['text'])}</li>" for p in f["points"])
         links = "".join(
@@ -197,25 +245,20 @@ class Page:
             packages = f'<div><p class="pkgs-label">{esc(f["packages_label"])}</p><ul class="pkgs">{items}</ul></div>'
         version = shields_value(f["badge"])
         kicker = f["kicker"] + (f" · {version}" if version else "")
-        if "diagram" in f:
-            # A diagram is wide: it gets the full width above the text.
-            figure = f"      <figure>{self.diagram(slug, f['diagram'])}</figure>\n"
-            grid, side = "flag-grid flag-wide", ""
-        else:
-            figure = ""
-            grid = "flag-grid"
-            side = f"\n        <figure>{self.screenshot(slug, f['screenshot'], f['links'][0]['url'])}</figure>"
+        figure = f"      <figure>{self.diagram(slug, f['diagram'])}</figure>\n" if "diagram" in f else ""
+        side = self.printed_pages(slug, f["printed"]) if "printed" in f else self.screenshot(slug, f["screenshot"])
         return f"""  <section class="wrap flag-wrap" id="{slug}" aria-labelledby="{slug}-title">
     <div class="flag">
       <div class="flag-head">{self.brand_svg(f["icon"])}<div><div class="kicker">{esc(kicker)}</div><h2 id="{slug}-title"><a href="{github_url(f["repo"])}">{esc(f["name"])}</a></h2></div></div>
       <p class="lead">{esc(f["lead"])}</p>
-{figure}      <div class="{grid}">
+{figure}      <div class="flag-grid">
         <div class="flag-text">
           <ul class="points">{points}</ul>
           <div class="actions">{links}</div>
           <code class="install">{esc(f["install"])}</code>
           {packages}
-        </div>{side}
+        </div>
+        <figure>{side}</figure>
       </div>
     </div>
   </section>"""
